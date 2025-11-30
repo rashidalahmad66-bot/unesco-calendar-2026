@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNESCO Calendar 2026 – تقويم اليونسكو 2026</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Tailwind Configuration */
+        :root {
+            --unesco-blue: #0077b6; /* A clean, deep blue */
+            --unesco-light: #e0f7fa; /* Very light cyan for highlights */
+        }
+        .text-unesco-blue { color: var(--unesco-blue); }
+        .bg-unesco-blue { background-color: var(--unesco-blue); }
+        .border-unesco-blue { border-color: var(--unesco-blue); }
+
+        body {
+            font-family: 'Amiri', 'Inter', sans-serif;
+            background-color: #f7f9fc; /* Light, subtle background */
+        }
+        .calendar-grid > div {
+            min-height: 80px; /* Ensure space for content */
+        }
+        /* Style for the event tooltip */
+        .tooltip {
+            position: absolute;
+            z-index: 10;
+            padding: 8px 12px;
+            background-color: var(--unesco-blue);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            /* Adjust tooltip direction for RTL */
+            right: auto;
+            left: 50%;
+            transform: translateX(50%) translateY(-10px);
+        }
+        .has-event:hover .tooltip {
+            opacity: 1;
+        }
+        /* Loading animation for Gemini */
+        .gemini-loader {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--unesco-blue);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md p-4 lg:p-6 mb-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            
+            <!-- Title container (RTL Adjusted) -->
+            <div class="flex items-center space-x-4 space-x-reverse mb-3 md:mb-0">
+                <div class="text-center md:text-right">
+                    <h1 class="text-2xl font-bold text-unesco-blue">
+                        UNESCO Calendar 2026 | تقويم اليونسكو 2026
+                    </h1>
+                    <p class="text-sm text-gray-600">
+                        Building peace in the minds of men and women | بناء السلام في عقول الرجال والنساء
+                    </p>
+                </div>
+            </div>
+
+            <!-- Link Updated to "Revive the Spirit of Mosul" project page -->
+            <a href="https://en.unesco.org/fieldoffice/baghdad/revivemosul" target="_blank" class="mt-3 md:mt-0 text-sm font-semibold text-gray-500 hover:text-unesco-blue transition duration-200">
+                &rarr; Revive the Spirit of Mosul | إحياء روح الموصل
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Layout - Spanning full width on large screens (3 columns) -->
+    <main class="max-w-7xl mx-auto px-4 pb-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Right Column: Month Navigation (Vertical on Desktop, Horizontal/Top on Mobile) -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-lg p-4">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800 border-b pb-2">Select Month | اختر الشهر</h2>
+                <div id="month-nav" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-1 gap-2">
+                    <!-- Month buttons will be inserted here by JavaScript -->
+                </div>
+                <button id="today-btn" class="mt-4 w-full py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-150 font-medium">
+                    Today | اليوم
+                </button>
+            </div>
+        </div>
+
+        <!-- Left Column: Interactive Calendar Panel - Spanning 2 columns on large screens -->
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <!-- Calendar Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <button id="next-month-btn" class="p-2 rounded-full hover:bg-gray-100 transition duration-150">
+                        <!-- Swapped arrows for RTL layout -->
+                        <svg class="w-6 h-6 text-unesco-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h2 id="month-year-display" class="text-3xl font-extrabold text-gray-800"></h2>
+                    <button id="prev-month-btn" class="p-2 rounded-full hover:bg-gray-100 transition duration-150">
+                        <!-- Swapped arrows for RTL layout -->
+                        <svg class="w-6 h-6 text-unesco-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <!-- Weekday Headers (RTL) -->
+                <div class="grid grid-cols-7 text-center text-sm font-semibold text-gray-500 border-b pb-2 mb-2">
+                    <div>Sun | أحد</div>
+                    <div>Mon | إثنين</div>
+                    <div>Tue | ثلاثاء</div>
+                    <div>Wed | أربعاء</div>
+                    <div>Thu | خميس</div>
+                    <div>Fri | جمعة</div>
+                    <div>Sat | سبت</div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div id="calendar-grid" class="calendar-grid grid grid-cols-7 gap-1">
+                    <!-- Day cells will be inserted here by JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Gemini Explanation Panel - Now hidden by default as link takes precedence -->
+            <div id="gemini-output" class="bg-white rounded-xl shadow-lg p-6 mt-8 hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2 flex items-center">
+                    ✨ شرح المناسبة
+                </h3>
+                <div id="gemini-content" class="text-gray-700 text-sm leading-relaxed">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. DATA STRUCTURE (2026 Calendar Data) ---
+        
+        // Removed the 'link' property from events data to comply with user request.
+        const CALENDAR_DATA = [
+            { 
+                name: "January", 
+                arName: "يناير",
+                daysInMonth: 31, 
+                startDayOfWeek: 4, // Thursday (0=Sun, 6=Sat) 
+                events: { 
+                    1: {
+                        en: "New Year's Day",
+                        ar: "رأس السنة الميلادية",
+                        // link: "..." REMOVED
+                    }
+                },
+            },
+            { 
+                name: "February", 
+                arName: "فبراير",
+                daysInMonth: 28, 
+                startDayOfWeek: 0, // Sunday
+                events: {},
+            },
+            { 
+                name: "March", 
+                arName: "مارس",
+                daysInMonth: 31, 
+                startDayOfWeek: 0, // Sunday
+                events: { 
+                    21: { 
+                        en: "Nowruz (Spring Festival)", 
+                        ar: "النوروز (عيد الربيع)", 
+                        // link: "..." REMOVED
+                    }, 
+                    24: { 
+                        en: "Eid Al-Fitr (Day 1)", 
+                        ar: "عيد الفطر (اليوم الأول)", 
+                        // link: "..." REMOVED
+                    }, 
+                    25: { 
+                        en: "Eid Al-Fitr (Day 2)", 
+                        ar: "عيد الفطر (اليوم الثاني)", 
+                        // link: "..." REMOVED
+                    } 
+                },
+            },
+            { 
+                name: "April", 
+                arName: "أبريل",
+                daysInMonth: 30, 
+                startDayOfWeek: 3, // Wednesday
+                events: { 
+                    5: { 
+                        en: "Easter Sunday", 
+                        ar: "عيد الفصح", 
+                        // link: "..." REMOVED
+                    }
+                },
+            },
+            { 
+                name: "May", 
+                arName: "مايو",
+                daysInMonth: 31, 
+                startDayOfWeek: 5, // Friday
+                events: { 
+                    26: { 
+                        en: "Eid Al-Adha (Day 1)", 
+                        ar: "عيد الأضحى (اليوم الأول)", 
+                        // link: "..." REMOVED
+                    }, 
+                    27: { 
+                        en: "Eid Al-Adha (Day 2)", 
+                        ar: "عيد الأضحى (اليوم الثاني)", 
+                        // link: "..." REMOVED
+                    } 
+                },
+            },
+            { 
+                name: "June", 
+                arName: "يونيو",
+                daysInMonth: 30, 
+                startDayOfWeek: 1, // Monday
+                events: { 
+                    16: { 
+                        en: "Al Hijri (Islamic New Year)", 
+                        ar: "رأس السنة الهجرية", 
+                        // link: "..." REMOVED
+                    }
+                },
+            },
+            { 
+                name: "July", 
+                arName: "يوليو",
+                daysInMonth: 31, 
+                startDayOfWeek: 3, // Wednesday
+                events: {},
+            },
+            { 
+                name: "August", 
+                arName: "أغسطس",
+                daysInMonth: 31, 
+                startDayOfWeek: 6, // Saturday
+                events: { 
+                    25: { 
+                        en: "Milad Al-Nabi (Prophet's Birthday)", 
+                        ar: "المولد النبوي الشريف", 
+                        // link: "..." REMOVED
+                    }
+                },
+            },
+            { 
+                name: "September", 
+                arName: "سبتمبر",
+                daysInMonth: 30, 
+                startDayOfWeek: 2, // Tuesday
+                events: {},
+            },
+            { 
+                name: "October", 
+                arName: "أكتوبر",
+                daysInMonth: 31, 
+                startDayOfWeek: 4, // Thursday
+                events: {},
+            },
+            { 
+                name: "November", 
+                arName: "نوفمبر",
+                daysInMonth: 30, 
+                startDayOfWeek: 0, // Sunday
+                events: {},
+            },
+            { 
+                name: "December", 
+                arName: "ديسمبر",
+                daysInMonth: 31, 
+                startDayOfWeek: 2, // Tuesday
+                events: { 
+                    25: { 
+                        en: "Christmas Day", 
+                        ar: "عيد الميلاد المجيد", 
+                        // link: "..." REMOVED
+                    }
+                },
+            }
+        ];
+
+        // --- 2. STATE AND UTILITIES ---
+        let currentMonthIndex = new Date().getMonth(); // Start at current month
+        const today = new Date();
+        const currentDay = today.getDate();
+        const currentRealMonth = today.getMonth();
+        const currentYear = today.getFullYear(); // For "Today" button check
+        
+        // Gemini API Configuration (No longer used for event click, but kept for context)
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+        const API_KEY = ""; 
+
+        // --- 3. RENDERING FUNCTIONS ---
+
+        function renderMonthNav() {
+            const navContainer = document.getElementById('month-nav');
+            navContainer.innerHTML = '';
+
+            CALENDAR_DATA.forEach((month, index) => {
+                const button = document.createElement('button');
+                button.textContent = `${month.name.substring(0, 3).toUpperCase()} | ${month.arName}`;
+                button.className = `p-2 rounded-lg text-sm font-semibold transition duration-150 w-full lg:w-auto text-center ${
+                    index === currentMonthIndex
+                        ? 'bg-unesco-blue text-white shadow-md'
+                        : 'text-gray-700 hover:bg-gray-100'
+                }`;
+                button.onclick = () => {
+                    currentMonthIndex = index;
+                    renderAll();
+                };
+                navContainer.appendChild(button);
+            });
+        }
+
+        function renderCalendar() {
+            const monthData = CALENDAR_DATA[currentMonthIndex];
+            const gridContainer = document.getElementById('calendar-grid');
+            gridContainer.innerHTML = '';
+            
+            // Set month/year header (Bilingual)
+            document.getElementById('month-year-display').textContent = `${monthData.name} ${monthData.arName} 2026`;
+
+            const firstDay = monthData.startDayOfWeek; // 0 (Sun) to 6 (Sat)
+            const daysInMonth = monthData.daysInMonth;
+            const events = monthData.events;
+            
+            // Determine if the currently rendered month is the real "Today" month in 2026
+            const isCurrentMonth = currentYear === 2026 && currentMonthIndex === currentRealMonth;
+
+            // 1. Fill leading empty cells
+            for (let i = 0; i < firstDay; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'p-2 opacity-50 text-center text-gray-400';
+                gridContainer.appendChild(emptyCell);
+            }
+
+            // 2. Fill day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const eventData = events[day];
+                const isEvent = !!eventData;
+
+                const dayCell = document.createElement('div');
+                const isToday = isCurrentMonth && day === currentDay;
+
+                dayCell.className = `relative p-2 rounded-xl text-center cursor-default transition duration-200 border-2 ${
+                    isEvent 
+                        ? 'bg-unesco-light border-unesco-blue text-gray-900 shadow-md has-event hover:scale-[1.03] hover:shadow-lg' // Removed cursor-pointer
+                        : 'bg-white border-gray-100 text-gray-700 hover:border-gray-300'
+                } ${
+                    isToday
+                        ? 'border-4 border-red-500 font-bold bg-yellow-50' // Highlight for today
+                        : ''
+                }`;
+                
+                // Day Number
+                dayCell.innerHTML = `<span class="text-xl font-bold">${day}</span>`;
+
+                // Event name visibility (Bilingual)
+                if (isEvent) {
+                    // Show short bilingual name on the calendar cell
+                    const shortEn = eventData.en.split('(')[0].trim();
+                    const shortAr = eventData.ar.split('(')[0].trim();
+
+                    dayCell.innerHTML += `<span class="block text-xs font-medium mt-1 text-unesco-blue leading-tight">${shortAr}<br>${shortEn}</span>`;
+                    
+                    // Tooltip for full bilingual name
+                    const tooltip = document.createElement('span');
+                    tooltip.className = 'tooltip';
+                    tooltip.textContent = `${eventData.ar} | ${eventData.en}`;
+                    dayCell.appendChild(tooltip);
+
+                    // REMOVED click handler for navigation to comply with user request
+                    // dayCell.onclick = () => {
+                    //     window.open(eventData.link, '_blank');
+                    // };
+                }
+
+                gridContainer.appendChild(dayCell);
+            }
+        }
+
+        function renderAll() {
+            // Hide the Gemini output panel (since we now navigate)
+            document.getElementById('gemini-output').classList.add('hidden'); 
+            renderMonthNav();
+            renderCalendar();
+        }
+
+        // --- 4. INTERACTION LOGIC ---
+
+        function changeMonth(direction) {
+            currentMonthIndex = (currentMonthIndex + direction + 12) % 12;
+            renderAll();
+        }
+
+        function goToToday() {
+            // Check if 2026, otherwise just go to Jan 2026
+            currentMonthIndex = (currentYear === 2026) ? currentRealMonth : 0;
+            renderAll();
+        }
+
+        // --- 5. INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set initial month based on real date (only if it's 2026)
+            if (currentYear !== 2026) {
+                currentMonthIndex = 0; // Default to January 2026 if not 2026
+            }
+
+            // Attach event listeners
+            document.getElementById('prev-month-btn').onclick = () => changeMonth(-1);
+            document.getElementById('next-month-btn').onclick = () => changeMonth(1);
+            document.getElementById('today-btn').onclick = goToToday;
+
+            // Initial render
+            renderAll();
+        });
+    </script>
+</body>
+</html>
